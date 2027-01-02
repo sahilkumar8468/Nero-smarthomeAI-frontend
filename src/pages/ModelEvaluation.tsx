@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Cpu } from 'lucide-react';
+import { Cpu, Download } from 'lucide-react';
 import {
   Bar,
   BarChart,
@@ -26,12 +26,28 @@ export const ModelEvaluation: React.FC = () => {
     return <LoadingSkeleton label="Aggregating live AI model evaluation metrics..." cards={4} />;
   }
 
+  const handleExportJson = () => {
+    if (!data) return;
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `smarthome_ai_evaluation_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         icon={Cpu}
         title="AI Model Evaluation & Benchmark Suite"
         subtitle="Verified live evaluation metrics produced directly by the trained Supervised ML, K-Means, ANN/MLP, and Fuzzy Logic engines."
+        actions={
+          <button onClick={handleExportJson} className="btn-secondary text-xs">
+            <Download className="w-4 h-4" /> Export Metrics JSON
+          </button>
+        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

@@ -11,6 +11,11 @@ import { FuzzyIntelligence } from './pages/FuzzyIntelligence';
 import { AiClustering } from './pages/AiClustering';
 import { NeuralNetworkLab } from './pages/NeuralNetworkLab';
 import { StrategyGame } from './pages/StrategyGame';
+import { PathfindingLab } from './pages/PathfindingLab';
+import { GeneticOptimizer } from './pages/GeneticOptimizer';
+import { ClassificationLab } from './pages/ClassificationLab';
+import { QLearningLab } from './pages/QLearningLab';
+import { CspLoadBalancer } from './pages/CspLoadBalancer';
 import { ModelEvaluation } from './pages/ModelEvaluation';
 import { AutomationRules } from './pages/AutomationRules';
 import { ActivityHistory } from './pages/ActivityHistory';
@@ -32,6 +37,11 @@ export const App: React.FC = () => {
           <Route path="ai-clustering" element={<AiClustering />} />
           <Route path="neural-network" element={<NeuralNetworkLab />} />
           <Route path="strategy-game" element={<StrategyGame />} />
+          <Route path="pathfinding-lab" element={<PathfindingLab />} />
+          <Route path="genetic-optimizer" element={<GeneticOptimizer />} />
+          <Route path="classification-lab" element={<ClassificationLab />} />
+          <Route path="q-learning-lab" element={<QLearningLab />} />
+          <Route path="csp-load-balancer" element={<CspLoadBalancer />} />
           <Route path="model-evaluation" element={<ModelEvaluation />} />
           <Route path="automation-rules" element={<AutomationRules />} />
           <Route path="activity-history" element={<ActivityHistory />} />

@@ -16,6 +16,7 @@ export const smartHomeApi = {
   // Dashboard
   getDashboard: () => api.get('/dashboard/overview').then((r) => r.data),
   quickControl: (action: string) => api.post('/dashboard/quick-control', { action }).then((r) => r.data),
+  simulateTick: () => api.post('/dashboard/simulate-tick').then((r) => r.data),
 
   // Rooms & Devices
   getRooms: () => api.get('/rooms').then((r) => r.data),
@@ -59,6 +60,19 @@ export const smartHomeApi = {
 
   // Evaluation
   getEvaluation: () => api.get('/ai/evaluation').then((r) => r.data),
+
+  // New Final Submission AI Modules
+  runPathfinding: (payload: { start: number[]; goal: number[]; obstacles?: number[][]; algorithm: string }) =>
+    api.post('/ai/search/pathfind', payload).then((r) => r.data),
+  runGeneticOptimize: (payload: { population_size: number; generations: number; mutation_rate: number; max_load_kw: number }) =>
+    api.post('/ai/genetic/optimize', payload).then((r) => r.data),
+  getClassificationMetrics: () => api.get('/ai/classification/metrics').then((r) => r.data),
+  predictAnomalyClass: (payload: Record<string, number>) => api.post('/ai/classification/predict', payload).then((r) => r.data),
+  getQLearningStatus: () => api.get('/ai/rl/status').then((r) => r.data),
+  trainQLearning: (payload: { episodes: number; alpha: number; gamma: number; epsilon: number }) =>
+    api.post('/ai/rl/train', payload).then((r) => r.data),
+  solveCspBalancer: (payload: { max_circuit_kw: number; avoid_ac_oven_overlap: boolean }) =>
+    api.post('/ai/csp/solve', payload).then((r) => r.data),
 
   // Automation Rules
   getRules: () => api.get('/automation/rules').then((r) => r.data),

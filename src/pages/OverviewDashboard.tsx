@@ -4,12 +4,15 @@ import {
   ArrowRight,
   CloudSun,
   DollarSign,
+  Download,
   Droplets,
   Leaf,
   Lightbulb,
+  Pause,
   Play,
   Plug,
   Power,
+  Radio,
   RefreshCw,
   Sparkles,
   Thermometer,
@@ -39,6 +42,7 @@ export const OverviewDashboard: React.FC = () => {
   const [period, setPeriod] = useState<PeriodKey>('hourly');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [liveSim, setLiveSim] = useState(false);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -59,6 +63,35 @@ export const OverviewDashboard: React.FC = () => {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
+
+  useEffect(() => {
+    if (!liveSim) return;
+    const id = setInterval(async () => {
+      try {
+        const updated = await smartHomeApi.simulateTick();
+        setData(updated);
+      } catch {
+        // ignore transient errors during live tick
+      }
+    }, 4000);
+    return () => clearInterval(id);
+  }, [liveSim]);
+
+  const handleExportCsv = () => {
+    if (!data) return;
+    const rows = [
+      ['Room', 'Temperature_C', 'Humidity_Pct', 'Lighting', 'Active_Devices', 'Power_Watts'],
+      ...data.rooms.map((r) => [r.name, r.temperature, r.humidity, r.lighting_status, r.active_devices_count, r.current_power_watts]),
+    ];
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `smarthome_telemetry_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleQuickControl = async (action: string) => {
     setActionBusy(action);
@@ -131,8 +164,24 @@ export const OverviewDashboard: React.FC = () => {
                 <p className="text-[11px] text-blue-600 font-medium">{data.weather.condition}</p>
               </div>
             </div>
-            <button onClick={() => loadDashboard(true)} className="btn-secondary" title="Refresh telemetry">
-              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-blue-600' : ''}`} />
+            <button
+              onClick={() => setLiveSim((v) => !v)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-all ${
+                liveSim
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
+              title="Toggle 4-second live telemetry simulation"
+            >
+              {liveSim ? <Pause className="w-3.5 h-3.5" /> : <Radio className="w-3.5 h-3.5 text-emerald-600" />}
+              {liveSim ? 'Live Sim ON' : 'Live Sim'}
+            </button>
+            <button onClick={handleExportCsv} className="btn-secondary !py-2.5 !px-3.5 text-xs" title="Download CSV telemetry report">
+              <Download className="w-3.5 h-3.5" />
+              CSV
+            </button>
+            <button onClick={() => loadDashboard(true)} className="btn-secondary !py-2.5 !px-3.5 text-xs" title="Refresh telemetry">
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-blue-600' : ''}`} />
               Refresh
             </button>
           </div>
